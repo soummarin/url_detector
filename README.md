@@ -17,6 +17,18 @@ A machine learning project for detecting malicious URLs (Phishing, Malware, Spam
 - `url_detection_project.py`: Core logic for preprocessing and model training.
 
 ## How to Run
-1. Install dependencies: `pip install -r requirements.txt` (if available, or check the imports in `.py` files).
+1. Install dependencies: `pip install -r requirements.txt`.
 2. Start the server: `python server.py`.
 3. Open `interface/index.html` in your browser.
+
+## Results & Visualizations
+Below are some of the results generated during model training and evaluation:
+
+### Model Comparison
+![Model Comparison](outputs/model_comparison.png)
+
+### Confusion Matrices
+![Confusion Matrices](outputs/confusion_matrices.png)
+
+### Feature Importance
+![Feature Importance](outputs/feature_importance.png)
