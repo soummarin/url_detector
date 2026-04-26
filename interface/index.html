@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepGuard | AI-Powered URL Threat Detector</title>
+    <meta name="description" content="Détection d'URL malveillantes par intelligence artificielle — ISCX-URL2016">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-shield-halved logo-icon"></i>
+            <h2>Deep<span class="highlight">Guard</span></h2>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" data-target="tab-scanner">
+                <i class="fa-solid fa-radar"></i> Scanner d'URL
+            </li>
+            <li class="nav-item" data-target="tab-comparison">
+                <i class="fa-solid fa-chart-simple"></i> Comparaison Modèles
+            </li>
+            <li class="nav-item" data-target="tab-confusion">
+                <i class="fa-solid fa-table-cells"></i> Matrices Confusion
+            </li>
+            <li class="nav-item" data-target="tab-features">
+                <i class="fa-solid fa-ranking-star"></i> Analyse Features
+            </li>
+        </ul>
+        <div class="model-badge" id="serverBadge">
+            <span class="pulse-dot" id="pulseDot"></span>
+            <span id="serverStatus">Connexion...</span>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-content">
+        
+        <!-- ==========================================
+             TAB 1 : SCANNER (Page Principale Actuelle)
+             ========================================== -->
+        <div id="tab-scanner" class="tab-pane active">
+            <header>
+                <h1>Détection de Menaces <span class="highlight">IA</span></h1>
+                <p class="subtitle">Moteur d'inférence en temps réel sur 79 caractéristiques (ISCX-URL2016)</p>
+            </header>
+
+            <main>
+                <div class="search-box" id="searchBox">
+                    <div class="options-row">
+                        <div class="option-group">
+                            <label for="modelSelect"><i class="fa-solid fa-brain"></i> Modèle IA</label>
+                            <select id="modelSelect">
+                                <option value="All|Random_Forest">Chargement des modèles...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <i class="fa-solid fa-link input-icon"></i>
+                        <input type="text" id="urlInput"
+                               placeholder="Entrez une URL suspecte à analyser..."
+                               autocomplete="off" spellcheck="false">
+                        <button id="analyzeBtn">
+                            <span class="btn-text">ANALYSER</span>
+                            <i class="fa-solid fa-magnifying-glass btn-icon"></i>
+                        </button>
+                    </div>
+
+                    <div class="examples-row">
+                        <span class="example-label">Exemples :</span>
+                        <button class="example-chip safe-chip" data-url="https://www.google.com">
+                            <i class="fa-solid fa-circle-check"></i> Bénin
+                        </button>
+                        <button class="example-chip phish-chip" data-url="http://paypa1-secure-login.com/verify?account=12345">
+                            <i class="fa-solid fa-hook"></i> Phishing
+                        </button>
+                        <button class="example-chip mal-chip" data-url="http://free-crack-download.ru/setup.exe">
+                            <i class="fa-solid fa-bug"></i> Malware
+                        </button>
+                        <button class="example-chip spam-chip" data-url="http://win-iphone-now.biz/claim?promo=abc">
+                            <i class="fa-solid fa-envelope"></i> Spam
+                        </button>
+                    </div>
+                </div>
+
+                <div class="scanner-container hidden" id="scannerContainer">
+                    <div class="radar-spinner"></div>
+                    <div class="scan-logs" id="scanLogs"></div>
+                </div>
+
+                <div class="results-dashboard hidden" id="resultsDashboard">
+                    <div class="dashboard-grid">
+                        <div class="card verdict-card" id="verdictCard">
+                            <div class="verdict-icon"><i class="fa-solid fa-circle-question" id="verdictIcon"></i></div>
+                            <div class="verdict-details">
+                                <h2 id="verdictTitle">Analyse Terminée</h2>
+                                <p id="verdictDesc">En attente des résultats.</p>
+                                <div class="verdict-meta" id="verdictMeta"></div>
+                            </div>
+                        </div>
+
+                        <div class="card score-card">
+                            <h3>Score de Confiance IA</h3>
+                            <div class="progress-circle" id="confidenceCircle">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="bg" cx="50" cy="50" r="45"></circle>
+                                    <circle class="progress" id="progressStroke" cx="50" cy="50" r="45"></circle>
+                                </svg>
+                                <div class="percentage" id="confidenceValue">0%</div>
+                            </div>
+                            <p class="score-label" id="modelLabel">—</p>
+                        </div>
+
+                        <div class="card specs-card">
+                            <h3>Caractéristiques Extraites</h3>
+                            <div class="spec-item">
+                                <span class="spec-label">Entropie du Domaine</span>
+                                <div class="spec-bar"><div class="fill" id="entropyFill"></div></div>
+                                <span class="spec-value" id="entropyVal">0.00</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Ratio de Chiffres</span>
+                                <div class="spec-bar"><div class="fill" id="numFill"></div></div>
+                                <span class="spec-value" id="numVal">0.00</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Longueur URL</span>
+                                <div class="spec-bar"><div class="fill" id="lenFill"></div></div>
+                                <span class="spec-value" id="lenVal">0</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Mots Sensibles</span>
+                                <div class="spec-bar"><div class="fill" id="sensFill"></div></div>
+                                <span class="spec-value" id="sensVal">0</span>
+                            </div>
+                        </div>
+
+                        <div class="card proba-card" id="probaCard">
+                            <h3>Probabilités par Classe</h3>
+                            <div id="probaChart"></div>
+                        </div>
+                    </div>
+                    <button class="reset-btn" id="resetBtn"><i class="fa-solid fa-rotate-right"></i> Nouvelle Analyse</button>
+                </div>
+
+                <div class="error-banner hidden" id="errorBanner">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="errorMsg">Erreur de connexion au serveur Flask.</span>
+                </div>
+            </main>
+        </div>
+
+
+        <!-- ==========================================
+             TAB 2 : COMPARAISON DES MODÈLES
+             ========================================== -->
+        <div id="tab-comparison" class="tab-pane">
+            <header>
+                <h1>Comparaison des <span class="highlight">Modèles</span></h1>
+                <p class="subtitle">Performances d'Accuracy, F1-Score et ROC-AUC par algorithme</p>
+            </header>
+            
+            <div class="stats-controls">
+                <label>Sélectionnez un scénario :</label>
+                <select id="compScenarioSelect" class="scenario-dropdown"></select>
+            </div>
+
+            <div class="graph-container">
+                <iframe id="frameComparison" src="" frameborder="0" width="100%" height="500px" style="border-radius: 8px;"></iframe>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             TAB 3 : MATRICES DE CONFUSION
+             ========================================== -->
+        <div id="tab-confusion" class="tab-pane">
+            <header>
+                <h1>Matrices de <span class="highlight">Confusion</span></h1>
+                <p class="subtitle">Détails des Vrais/Faux positifs pour chaque modèle</p>
+            </header>
+
+            <div class="stats-controls">
+                <label>Scénario :</label>
+                <select id="confScenarioSelect" class="scenario-dropdown"></select>
+                <label>Modèle :</label>
+                <select id="confModelSelect" class="scenario-dropdown"></select>
+            </div>
+
+            <div class="graph-container">
+                <iframe id="frameConfusion" src="" frameborder="0" width="100%" height="500px" style="border-radius: 8px;"></iframe>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             TAB 4 : ANALYSE DES FEATURES
+             ========================================== -->
+        <div id="tab-features" class="tab-pane">
+            <header>
+                <h1>Analyse des <span class="highlight">Features</span></h1>
+                <p class="subtitle">Importance des caractéristiques ISCX-URL2016 (Random Forest)</p>
+            </header>
+
+            <div class="stats-controls">
+                <label>Sélectionnez un scénario :</label>
+                <select id="featScenarioSelect" class="scenario-dropdown"></select>
+            </div>
+
+            <div class="graph-container">
+                <iframe id="frameFeatures" src="" frameborder="0" width="100%" height="500px" style="border-radius: 8px;"></iframe>
+            </div>
+
+            <div class="card fs-card">
+                <h3>Expériences de Sélection de Caractéristiques (Test Externe)</h3>
+                <p class="subtitle-small">Comparaison des performances avec réduction du nombre de dimensions</p>
+                <div id="fsResultsContainer">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th>Méthode</th>
+                                <th>Features</th>
+                                <th>Accuracy</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fsTableBody">
+                            <tr><td colspan="4">Chargement des résultats...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Projet Sécurité des Données &bull; DeepGuard &bull; Interface Multi-Pages</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
