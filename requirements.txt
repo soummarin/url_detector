@@ -1,0 +1,11 @@
+flask
+flask-cors
+scikit-learn
+xgboost
+joblib
+lightgbm
+matplotlib
+numpy
+pandas
+plotly
+seaborn
