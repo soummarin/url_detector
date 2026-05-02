@@ -9,11 +9,20 @@ import os
 import re
 import math
 import string
+import warnings
 from urllib.parse import urlparse, parse_qs
 from collections import Counter
 
 import numpy as np
 import joblib
+
+# Suppress scikit-learn version mismatch warnings
+warnings.filterwarnings("ignore", category=UserWarning)
+try:
+    from sklearn.exceptions import InconsistentVersionWarning
+    warnings.filterwarnings("ignore", category=InconsistentVersionWarning)
+except ImportError:
+    pass
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
@@ -474,10 +483,14 @@ def predict():
                         for i, c in enumerate(classes):
                             if str(c).lower() == best_expert_label:
                                 prediction = i
-                                probabilities = [0.0] * len(probabilities)
                                 probabilities[prediction] = best_prob
-                                confidence = best_prob
                                 break
+                        
+                        total = sum(probabilities)
+                        if total > 0:
+                            probabilities = [p / total for p in probabilities]
+                        
+                        confidence = probabilities[prediction]
 
         return jsonify({
             'prediction': prediction,

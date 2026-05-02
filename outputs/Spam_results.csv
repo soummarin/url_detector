@@ -1,6 +1,6 @@
 ,Accuracy,F1-score,FPR,ROC-AUC
 Random Forest,0.9983,0.9983,0.0018,1.0
-XGBoost,1.0,1.0,0.0,1.0
+XGBoost,0.9993,0.9993,0.0007,1.0
 Logistic Regression,0.9959,0.9959,0.0041,0.9997
 LightGBM,0.9993,0.9993,0.0007,1.0
 MLP,0.9993,0.9993,0.0007,1.0

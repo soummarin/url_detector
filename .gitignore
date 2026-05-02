@@ -7,3 +7,23 @@ __pycache__/
 .env
 venv/
 env/
+
+# Fichiers de configuration JS / Temporaires
+node_modules/
+package.json
+package-lock.json
+html_to_pdf.js
+
+# Scripts brouillons à ignorer
+generate_html_report*.py
+
+# Anciens PDF / Brouillons à ne pas envoyer
+Rapport_DeepGuard.pdf
+Rapport_DeepGuard.md
+version1.pdf
+exemple_pdf.pdf
+photos.pdf
+
+# Note : Les dossiers /models, /outputs et /dataset ne sont PAS ignorés 
+# pour que le prof puisse tester directement sans avoir à ré-entraîner !
+outputs/

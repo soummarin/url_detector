@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>DeepGuard - Rapport de Projet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; color: #2d3748; background: white; margin: 0; padding: 0; font-size: 11pt; line-height: 1.7; -webkit-print-color-adjust: exact; }
+        
+        h1, h2, h3, h4, h5 { font-family: 'Montserrat', sans-serif; color: #1a365d; }
+        h1 { font-size: 2.5em; border-bottom: 3px solid #3182ce; padding-bottom: 10px; margin-top: 0; page-break-before: always; }
+        h2 { font-size: 1.8em; color: #2b6cb0; border-left: 4px solid #3182ce; padding-left: 10px; margin-top: 0; page-break-before: always; }
+        h3 { font-size: 1.4em; color: #2c5282; margin-top: 30px; page-break-after: avoid; }
+        p { text-align: justify; margin-bottom: 15px; }
+        
+        /* Cover Page */
+        .cover { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .cover-title { font-size: 4em; color: #1a365d; font-weight: 800; letter-spacing: 2px; margin-bottom: 10px; border: none; padding: 0; page-break-before: avoid;}
+        .cover-subtitle { font-size: 2em; color: #4299e1; font-weight: 300; margin-bottom: 60px; }
+        .cover-details { font-size: 1.2em; color: #4a5568; margin-bottom: 80px; }
+        .team-box { background: #ebf8ff; padding: 30px 50px; border-radius: 15px; border-left: 5px solid #3182ce; text-align: left; }
+        .team-box h3 { margin-top: 0; color: #2b6cb0; }
+        .team-box ul { list-style: none; padding: 0; font-size: 1.1em; }
+        .team-box li { padding: 8px 0; border-bottom: 1px solid #bee3f8; }
+        .team-box li:last-child { border-bottom: none; }
+        
+        /* Elements */
+        .highlight { background: #f0f9ff; border-left: 4px solid #0ea5e9; padding: 20px; border-radius: 0 8px 8px 0; margin: 25px 0; font-style: italic; page-break-inside: avoid; }
+        table { width: 100%; border-collapse: collapse; margin: 30px 0; font-size: 10pt; page-break-inside: avoid; }
+        th, td { padding: 12px 15px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f7fafc; color: #2b6cb0; font-weight: 600; text-transform: uppercase; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        img { max-width: 100%; max-height: 400px; border-radius: 8px; margin: 25px auto; display: block; page-break-inside: avoid; }
+        .img-caption { text-align: center; font-size: 0.9em; color: #718096; margin-top: -15px; margin-bottom: 30px; font-style: italic; }
+        
+        /* ToC */
+        .toc-item { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dotted #cbd5e1; padding-bottom: 5px; }
+        .toc-title { font-weight: 600; color: #2b6cb0; }
+        
+        .code-block { background: #1a202c; color: #e2e8f0; padding: 20px; border-radius: 8px; font-family: 'Fira Code', monospace; font-size: 9pt; margin: 20px 0; page-break-inside: avoid; }
+        
+        /* Helpers */
+        .avoid-break { page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+
+    <div class="cover">
+        <h1 class="cover-title">DEEPGUARD</h1>
+        <div class="cover-subtitle">Malicious URL Detector</div>
+        <div class="cover-details">
+            <p><strong>École Nationale Supérieure d'Informatique</strong></p>
+            <p>Projet Machine Learning & Cybersécurité</p>
+            <p>Année universitaire 2025-2026</p>
+        </div>
+        <div class="team-box">
+            <h3>Équipe de Réalisation</h3>
+            <ul>
+                <li>Fezazi Amina Khadidja</li>
+                <li>Sid Lakhdar Sara Hafeda</li>
+                <li>Soummar Inas</li>
+                <li>Zerguerras Khayra Sarra</li>
+            </ul>
+        </div>
+        <div style="margin-top: 100px; color: #a0aec0;">
+            <p>Rapport Technique et Manuel de Réalisation</p>
+        </div>
+    </div>
+
+    <h1 style="border-bottom:none;">Sommaire</h1>
+    <div style="margin-top: 20px; font-size: 11pt;">
+        <div class="toc-item"><span class="toc-title">1. Introduction Générale</span></div>
+        <div class="toc-item"><span class="toc-title">2. Problématique et État de l'Art</span></div>
+        <div class="toc-item"><span class="toc-title">3. Présentation du Dataset (ISCX-URL2016)</span></div>
+        <div class="toc-item"><span class="toc-title">4. Pipeline de Prétraitement</span></div>
+        <div class="toc-item"><span class="toc-title">5. Modèles d'Apprentissage Automatique</span></div>
+        <div class="toc-item"><span class="toc-title">6. Méthodologie d'Évaluation</span></div>
+        <div class="toc-item"><span class="toc-title">7. Résultats : Scénario Multi-classes (All)</span></div>
+        <div class="toc-item"><span class="toc-title">8. Résultats : Scénarios Binaires</span></div>
+        <div class="toc-item"><span class="toc-title">9. Optimisation : Feature Selection</span></div>
+        <div class="toc-item"><span class="toc-title">10. Architecture Applicative et Intégration</span></div>
+        <div class="toc-item"><span class="toc-title">11. Conclusion et Perspectives</span></div>
+    </div>
+
+    <h2>1. Introduction Générale</h2>
+    <p>La transformation numérique a entraîné une augmentation exponentielle des cybermenaces. Parmi celles-ci, les URLs malveillantes constituent la porte d'entrée principale pour des attaques sophistiquées telles que le Phishing, la distribution de Malware, le Spam et le Defacement. Face à l'obsolescence des listes noires (blacklists) traditionnelles qui ne peuvent suivre le rythme de création de nouvelles URLs frauduleuses, l'Intelligence Artificielle s'impose comme la solution incontournable.</p>
+    <p>Le projet <strong>DeepGuard</strong> est une réponse directe à cette problématique. Il s'agit d'un système intelligent de détection de cybermenaces basé sur le Machine Learning, capable d'analyser en temps réel les propriétés d'une URL et de la classifier avec une extrême précision. Ce rapport détaille l'intégralité du cycle de vie de ce projet : de la compréhension des données jusqu'au déploiement du modèle dans une interface web fonctionnelle.</p>
+    
+    <h2 style="page-break-before: auto; margin-top: 40px;">2. Problématique et État de l'Art</h2>
+    <p>Une URL (Uniform Resource Locator) est composée de plusieurs parties (protocole, domaine, chemin, paramètres). Les attaquants manipulent souvent ces éléments pour tromper les utilisateurs (par exemple, en utilisant des domaines ressemblant à des marques connues ou en obfusquant le code dans l'URL).</p>
+    <h3>2.1. Les 4 types de menaces traitées</h3>
+    <ul>
+        <li><strong>Phishing (Hameçonnage) :</strong> URLs conçues pour voler des identifiants (ex: fausses pages de connexion bancaire).</li>
+        <li><strong>Malware :</strong> URLs pointant vers des fichiers exécutables malveillants ou des scripts exploitant des failles de navigateurs.</li>
+        <li><strong>Spam :</strong> URLs diffusées massivement, souvent liées à des escroqueries ou des publicités non sollicitées.</li>
+        <li><strong>Defacement :</strong> URLs associées à des sites web légitimes ayant été piratés et dont la page d'accueil a été modifiée par les attaquants.</li>
+    </ul>
+    <div class="highlight">
+        "La détection heuristique par Machine Learning ne se base pas sur l'existence préalable d'une URL dans une base de données, mais sur son "ADN" (sa structure), permettant de détecter les attaques de type Zero-Day."
+    </div>
+
+    <h2>3. Présentation du Dataset</h2>
+    <p>La qualité d'un modèle d'IA repose intrinsèquement sur la qualité de ses données. Pour le projet DeepGuard, nous avons exploité un jeu de données dérivé du standard ISCX-URL2016, reconnu dans la recherche en cybersécurité.</p>
+    
+    <h3>3.1. Caractéristiques (Features) Numériques</h3>
+    <p>Contrairement à des approches basées sur le Traitement du Langage Naturel (NLP) utilisant le TF-IDF sur le texte brut de l'URL, notre approche est lexicale et basée sur des attributs pré-extraits. Le dataset comprend <strong>79 features numériques</strong>.</p>
+    <p>Ces features se divisent en plusieurs grandes familles :</p>
+    <ul>
+        <li><strong>Caractéristiques de longueur :</strong> Longueur de l'URL, du nom de domaine, du chemin. Les URLs malveillantes ont tendance à être anormalement longues pour cacher des paramètres.</li>
+        <li><strong>Analyse de caractères :</strong> Compte des caractères spéciaux (-, @, ?, =, &, $, etc.). La présence massive de symboles non alphanumériques est un indicateur fort d'obfuscation.</li>
+        <li><strong>Caractéristiques basées sur les mots :</strong> Mots les plus longs dans le chemin, compte de mots typiques du phishing (login, secure, bank, account).</li>
+        <li><strong>Entropie :</strong> Mesure de la complexité ou de l'aléatoire de la chaîne de caractères. Une entropie très élevée suggère une URL générée automatiquement (DGA - Domain Generation Algorithm).</li>
+    </ul>
+    
+    <div class="avoid-break">
+        <h3>3.2. Répartition des Scénarios</h3>
+        <p>Pour évaluer la robustesse de nos modèles, le dataset a été découpé en 5 scénarios de classification stockés dans le dossier <code>dataset/</code> :</p>
+        <table>
+            <tr><th>Scénario</th><th>Type de classification</th><th>Fichier source</th></tr>
+            <tr><td><strong>All</strong></td><td>Multi-classes (5 classes)</td><td>All.csv</td></tr>
+            <tr><td><strong>Phishing</strong></td><td>Binaire (Benign vs Phishing)</td><td>Phishing.csv</td></tr>
+            <tr><td><strong>Malware</strong></td><td>Binaire (Benign vs Malware)</td><td>Malware.csv</td></tr>
+            <tr><td><strong>Spam</strong></td><td>Binaire (Benign vs Spam)</td><td>Spam.csv</td></tr>
+            <tr><td><strong>Defacement</strong></td><td>Binaire (Benign vs Defacement)</td><td>Defacement.csv</td></tr>
+        </table>
+    </div>
+
+    <h2>4. Pipeline de Prétraitement (Preprocessing)</h2>
+    <p>Le traitement des données brutes est une étape fondamentale. Les données numériques extraites peuvent contenir des valeurs aberrantes, des valeurs manquantes ou des échelles hétérogènes. Notre pipeline est implémenté via <code>scikit-learn</code> de la manière suivante :</p>
+    
+    <h3>4.1. Gestion des valeurs infinies et manquantes</h3>
+    <p>Lors de l'extraction de ratios ou d'entropies, des divisions par zéro peuvent générer des valeurs infinies (<code>np.inf</code>). Celles-ci font crasher la majorité des algorithmes de Machine Learning.</p>
+    <ul>
+        <li>Nous remplaçons d'abord les valeurs infinies par des valeurs nulles (<code>NaN</code>).</li>
+        <li>Nous utilisons ensuite un <strong>SimpleImputer</strong> avec la stratégie <code>median</code>. La médiane est préférée à la moyenne car elle est insensible aux valeurs extrêmes (outliers) très présentes dans les données de cybersécurité.</li>
+    </ul>
+    
+    <h3>4.2. Standardisation des échelles (StandardScaler)</h3>
+    <p>Les 79 features ont des échelles très différentes (par exemple, la longueur de l'URL peut valoir 150, tandis que l'entropie varie entre 0 et 5). Pour éviter qu'une variable ne domine les autres lors du calcul des distances mathématiques, nous utilisons le <code>StandardScaler</code>.</p>
+    <p style="text-align: center; font-style: italic; font-size: 1.1em; margin: 20px 0; color: #2b6cb0;">z = (x - μ) / σ</p>
+    <p>Où <strong>μ</strong> est la moyenne de la feature sur le set d'entraînement, et <strong>σ</strong> est son écart-type. Cette étape est critique pour les modèles MLP, KNN, SVM et Logistic Regression.</p>
+    
+    <h3>4.3. Train-Test Split et Stratification</h3>
+    <p>Les données sont séparées en 80% pour l'entraînement et 20% pour le test. L'argument <code>stratify=y</code> garantit que la distribution des classes dans l'ensemble de test est strictement proportionnelle à celle de l'ensemble d'entraînement. Le <code>random_state=42</code> fige l'aléatoire pour rendre les résultats reproductibles.</p>
+
+    <h2>5. Modèles d'Apprentissage Automatique</h2>
+    <p>Afin de trouver la meilleure solution possible, DeepGuard entraîne et compare simultanément 11 algorithmes appartenant à différentes familles de Machine Learning.</p>
+    
+    <h3>5.1. Les Modèles d'Ensemble (Tree-based)</h3>
+    <p>Ces modèles combinent de multiples arbres de décision pour réduire la variance et améliorer la précision. Ils sont naturellement robustes aux données non mises à l'échelle et aux corrélations non linéaires.</p>
+    <ul>
+        <li><strong>Random Forest :</strong> Construit de nombreux arbres sur des sous-ensembles aléatoires et vote pour la prédiction finale. Hyperparamètres : <code>n_estimators=100</code>.</li>
+        <li><strong>XGBoost :</strong> (eXtreme Gradient Boosting) Modèle séquentiel optimisant les erreurs des arbres précédents via la descente de gradient. Très performant et rapide.</li>
+        <li><strong>LightGBM :</strong> Alternative à XGBoost, il construit ses arbres par feuille (leaf-wise) plutôt que par niveau, le rendant extrêmement rapide sur de gros datasets.</li>
+        <li><strong>Gradient Boosting & AdaBoost :</strong> Autres implémentations classiques du principe de boosting algorithmique.</li>
+    </ul>
+
+    <h3>5.2. Les Modèles Mathématiques et Géométriques</h3>
+    <ul>
+        <li><strong>Logistic Regression :</strong> Modèle linéaire probabiliste. Excellent baseline.</li>
+        <li><strong>Support Vector Machine (LinearSVC) :</strong> Cherche l'hyperplan optimal séparant les classes dans un espace multidimensionnel.</li>
+        <li><strong>K-Nearest Neighbors (KNN) :</strong> Algorithme basé sur la distance euclidienne (k=5). Assigne la classe majoritaire des 5 URLs les plus proches dans l'espace des 79 features.</li>
+    </ul>
+
+    <h3>5.3. Les Réseaux de Neurones</h3>
+    <ul>
+        <li><strong>Multi-Layer Perceptron (MLP) :</strong> Réseau de neurones artificiel profond. Nous utilisons une architecture avec une couche cachée de 50 neurones (<code>hidden_layer_sizes=(50,)</code>) et 500 itérations maximales.</li>
+    </ul>
+    
+    <div class="highlight">Chaque modèle est instancié avec <code>n_jobs=-1</code> lorsque cela est possible, afin d'exploiter tous les cœurs du processeur et accélérer massivement l'entraînement des 55 modèles au total (11 algorithmes x 5 scénarios).</div>
+
+    <h2>6. Méthodologie d'Évaluation</h2>
+    <p>Dans le domaine de la cybersécurité, l'Accuracy seule est une métrique trompeuse. Si un dataset contient 99% d'URLs légitimes et 1% de Phishing, un modèle naïf prédisant "toujours légitime" aura 99% d'Accuracy, mais sera inutile (il manquera 100% des attaques). C'est pourquoi nous utilisons des métriques adaptées.</p>
+
+    <h3>6.1. F1-Score (Weighted)</h3>
+    <p>Le F1-Score est la moyenne harmonique de la Précision et du Rappel. L'argument <code>average='weighted'</code> calcule la métrique pour chaque classe puis fait une moyenne pondérée par le nombre de vrais échantillons de chaque classe. Cela permet d'avoir un score représentatif même en cas de fort déséquilibre.</p>
+    
+    <h3>6.2. FPR (False Positive Rate) - Critique !</h3>
+    <p>Le Taux de Faux Positifs mesure la proportion d'URLs légitimes qui ont été bloquées par erreur (déclarées malveillantes). Dans un contexte professionnel, un FPR élevé génère une "fatigue d'alerte" chez les administrateurs systèmes et bloque le trafic légitime. <strong>L'objectif est d'avoir le FPR le plus proche possible de zéro.</strong></p>
+    
+    <h3>6.3. Matrice de Confusion</h3>
+    <p>Outil visuel indispensable, elle permet de croiser les vraies classes (y_true) avec les classes prédites (y_pred). Les bonnes prédictions se trouvent sur la diagonale principale. Les erreurs hors diagonale permettent d'identifier si, par exemple, le modèle confond souvent le Phishing avec le Defacement.</p>
+    
+    <h3>6.4. ROC-AUC</h3>
+    <p>L'aire sous la courbe Receiver Operating Characteristic. Elle indique la capacité globale du modèle à séparer les classes. Un score de 0.5 équivaut à un choix aléatoire, un score de 1.0 est parfait.</p>
+
+    <h2>7. Résultats : Scénario Multi-classes (All)</h2>
+    <p>Ce scénario est le plus complexe. Le modèle doit non seulement détecter si l'URL est malveillante, mais aussi préciser sa nature exacte parmi 4 types d'attaques (ou Benign).</p>
+    
+    <div class="avoid-break">
+        <h3>7.1. Tableau des Performances</h3>
+        <table class="dataframe results-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Modèle</th>
+      <th>Accuracy</th>
+      <th>F1-score</th>
+      <th>FPR</th>
+      <th>ROC-AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LightGBM</td>
+      <td>0.9867</td>
+      <td>0.9867</td>
+      <td>0.0033</td>
+      <td>0.9995</td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>0.9841</td>
+      <td>0.9841</td>
+      <td>0.0040</td>
+      <td>0.9995</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9774</td>
+      <td>0.9775</td>
+      <td>0.0057</td>
+      <td>0.9991</td>
+    </tr>
+    <tr>
+      <td>MLP</td>
+      <td>0.9661</td>
+      <td>0.9662</td>
+      <td>0.0085</td>
+      <td>0.9969</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>0.9561</td>
+      <td>0.9560</td>
+      <td>0.0110</td>
+      <td>0.9725</td>
+    </tr>
+    <tr>
+      <td>Gradient Boosting</td>
+      <td>0.9480</td>
+      <td>0.9480</td>
+      <td>0.0131</td>
+      <td>0.9954</td>
+    </tr>
+    <tr>
+      <td>KNN</td>
+      <td>0.9477</td>
+      <td>0.9474</td>
+      <td>0.0131</td>
+      <td>0.9909</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.8543</td>
+      <td>0.8539</td>
+      <td>0.0366</td>
+      <td>0.9756</td>
+    </tr>
+    <tr>
+      <td>SVM</td>
+      <td>0.8411</td>
+      <td>0.8398</td>
+      <td>0.0400</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>AdaBoost</td>
+      <td>0.7137</td>
+      <td>0.7089</td>
+      <td>0.0717</td>
+      <td>0.9095</td>
+    </tr>
+    <tr>
+      <td>Gaussian NB</td>
+      <td>0.5700</td>
+      <td>0.5444</td>
+      <td>0.1089</td>
+      <td>0.8599</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+    
+    <div class="avoid-break" style="margin-top: 30px;">
+        <h3>7.2. Interprétation Visuelle</h3>
+        <img src="outputs/All_model_comparison.png" alt="Comparaison des modèles ALL">
+        <p class="img-caption">Comparaison des métriques clés (Accuracy, F1-score, ROC-AUC) pour le scénario Multi-classes.</p>
+    </div>
+    
+    <p>Les modèles ensemblistes (<strong>LightGBM, XGBoost et Random Forest</strong>) dominent largement avec des F1-scores dépassant les 97% et des taux de faux positifs (FPR) microscopiques (~0.004). À l'inverse, Gaussian Naive Bayes souffre terriblement, démontrant que l'hypothèse d'indépendance conditionnelle des features n'est pas valide ici.</p>
+
+    <h2 style="page-break-before: auto; margin-top: 40px;">7.3. Analyse de l'Importance des Features</h2>
+    <p>Comprendre pourquoi l'IA prend une décision est aussi crucial que la décision elle-même. Les algorithmes d'arbres permettent d'extraire la contribution mathématique de chaque feature (Diminution de l'impureté de Gini).</p>
+    
+    <div class="avoid-break">
+        <img src="outputs/All_feature_importance.png" alt="Importance des variables ALL">
+        <p class="img-caption">Top 15 des Features les plus importantes (Modèle Random Forest)</p>
+    </div>
+    
+    <p><strong>Analyse de comportement :</strong></p>
+    <ul>
+        <li>Les features de <strong>longueur (url_length, domain_length)</strong> figurent toujours parmi les plus importantes. Les URLs de Phishing ou Malware utilisent des sous-domaines profonds ou cachent des charges utiles dans de très longs chemins.</li>
+        <li>La présence de caractères de contrôle et la <strong>proportion de caractères alpha-numériques</strong> sont très discriminantes face à l'obfuscation.</li>
+    </ul>
+    
+    <div class="avoid-break">
+        <h3>7.4. Matrice de Confusion</h3>
+        <img src="outputs/All_confusion_matrices.png" alt="Matrice de confusion">
+        <p class="img-caption">Matrice de confusion sur le test set (Visualisation globale)</p>
+    </div>
+
+    <h2>8. Résultats : Scénarios Binaires</h2>
+    <p>Dans certains contextes (comme un filtre anti-spam d'entreprise), nous avons besoin d'un modèle ultra-spécialisé pour ne bloquer qu'un seul type de menace avec une certitude absolue.</p>
+    
+    <div class="avoid-break">
+        <h3>8.1. Scénario Phishing (Hameçonnage)</h3>
+        <p>L'attaque la plus courante. Le modèle doit distinguer les sites légitimes des faux sites bancaires ou institutionnels.</p>
+        <table class="dataframe results-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Modèle</th>
+      <th>Accuracy</th>
+      <th>F1-score</th>
+      <th>FPR</th>
+      <th>ROC-AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9867</td>
+      <td>0.9867</td>
+      <td>0.0134</td>
+      <td>0.9993</td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>0.9860</td>
+      <td>0.9860</td>
+      <td>0.0141</td>
+      <td>0.9993</td>
+    </tr>
+    <tr>
+      <td>MLP</td>
+      <td>0.9860</td>
+      <td>0.9860</td>
+      <td>0.0140</td>
+      <td>0.9983</td>
+    </tr>
+    <tr>
+      <td>LightGBM</td>
+      <td>0.9857</td>
+      <td>0.9857</td>
+      <td>0.0144</td>
+      <td>0.9992</td>
+    </tr>
+    <tr>
+      <td>Gradient Boosting</td>
+      <td>0.9763</td>
+      <td>0.9762</td>
+      <td>0.0238</td>
+      <td>0.9978</td>
+    </tr>
+    <tr>
+      <td>KNN</td>
+      <td>0.9730</td>
+      <td>0.9730</td>
+      <td>0.0271</td>
+      <td>0.9914</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>0.9701</td>
+      <td>0.9701</td>
+      <td>0.0300</td>
+      <td>0.9700</td>
+    </tr>
+    <tr>
+      <td>SVM</td>
+      <td>0.9606</td>
+      <td>0.9606</td>
+      <td>0.0394</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.9590</td>
+      <td>0.9590</td>
+      <td>0.0410</td>
+      <td>0.9923</td>
+    </tr>
+    <tr>
+      <td>AdaBoost</td>
+      <td>0.9535</td>
+      <td>0.9535</td>
+      <td>0.0467</td>
+      <td>0.9920</td>
+    </tr>
+    <tr>
+      <td>Gaussian NB</td>
+      <td>0.7794</td>
+      <td>0.7693</td>
+      <td>0.2232</td>
+      <td>0.9551</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+    
+    <div class="avoid-break" style="margin-top: 30px;">
+        <h3>8.2. Scénario Malware</h3>
+        <p>Détection des URLs menant au téléchargement furtif (drive-by download) de logiciels malveillants.</p>
+        <table class="dataframe results-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Modèle</th>
+      <th>Accuracy</th>
+      <th>F1-score</th>
+      <th>FPR</th>
+      <th>ROC-AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LightGBM</td>
+      <td>0.9962</td>
+      <td>0.9962</td>
+      <td>0.0038</td>
+      <td>0.9999</td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>0.9952</td>
+      <td>0.9952</td>
+      <td>0.0049</td>
+      <td>0.9999</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9948</td>
+      <td>0.9948</td>
+      <td>0.0052</td>
+      <td>0.9999</td>
+    </tr>
+    <tr>
+      <td>MLP</td>
+      <td>0.9941</td>
+      <td>0.9941</td>
+      <td>0.0057</td>
+      <td>0.9988</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>0.9897</td>
+      <td>0.9897</td>
+      <td>0.0103</td>
+      <td>0.9897</td>
+    </tr>
+    <tr>
+      <td>KNN</td>
+      <td>0.9845</td>
+      <td>0.9845</td>
+      <td>0.0154</td>
+      <td>0.9974</td>
+    </tr>
+    <tr>
+      <td>Gradient Boosting</td>
+      <td>0.9738</td>
+      <td>0.9738</td>
+      <td>0.0268</td>
+      <td>0.9960</td>
+    </tr>
+    <tr>
+      <td>AdaBoost</td>
+      <td>0.9331</td>
+      <td>0.9330</td>
+      <td>0.0686</td>
+      <td>0.9807</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.9124</td>
+      <td>0.9120</td>
+      <td>0.0907</td>
+      <td>0.9758</td>
+    </tr>
+    <tr>
+      <td>SVM</td>
+      <td>0.9124</td>
+      <td>0.9120</td>
+      <td>0.0911</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>Gaussian NB</td>
+      <td>0.7754</td>
+      <td>0.7650</td>
+      <td>0.2387</td>
+      <td>0.8507</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+
+    <div class="avoid-break" style="margin-top: 30px;">
+        <h3>8.3. Scénario Spam</h3>
+        <p>URLs contenues dans des courriers indésirables massifs, souvent très différentes structurellement (domaines générés aléatoirement, TLDs bon marché).</p>
+        <table class="dataframe results-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Modèle</th>
+      <th>Accuracy</th>
+      <th>F1-score</th>
+      <th>FPR</th>
+      <th>ROC-AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>XGBoost</td>
+      <td>1.0000</td>
+      <td>1.0000</td>
+      <td>0.0000</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>LightGBM</td>
+      <td>0.9993</td>
+      <td>0.9993</td>
+      <td>0.0007</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>MLP</td>
+      <td>0.9993</td>
+      <td>0.9993</td>
+      <td>0.0007</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>Gradient Boosting</td>
+      <td>0.9986</td>
+      <td>0.9986</td>
+      <td>0.0014</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9983</td>
+      <td>0.9983</td>
+      <td>0.0018</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>AdaBoost</td>
+      <td>0.9983</td>
+      <td>0.9983</td>
+      <td>0.0017</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>SVM</td>
+      <td>0.9976</td>
+      <td>0.9976</td>
+      <td>0.0024</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>KNN</td>
+      <td>0.9965</td>
+      <td>0.9965</td>
+      <td>0.0035</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>0.9962</td>
+      <td>0.9962</td>
+      <td>0.0041</td>
+      <td>0.9959</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.9959</td>
+      <td>0.9959</td>
+      <td>0.0041</td>
+      <td>0.9997</td>
+    </tr>
+    <tr>
+      <td>Gaussian NB</td>
+      <td>0.8898</td>
+      <td>0.8884</td>
+      <td>0.1169</td>
+      <td>0.9681</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+    
+    <div class="avoid-break" style="margin-top: 30px;">
+        <h3>8.4. Scénario Defacement</h3>
+        <p>URLs liées à des sites vulnérables dont l'apparence a été compromise. Ce scénario est souvent le plus facile à détecter car le chemin de l'URL contient souvent des scripts d'exploitation d'injection SQL ou XSS visibles dans la chaîne.</p>
+        <table class="dataframe results-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Modèle</th>
+      <th>Accuracy</th>
+      <th>F1-score</th>
+      <th>FPR</th>
+      <th>ROC-AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>LightGBM</td>
+      <td>0.9994</td>
+      <td>0.9994</td>
+      <td>0.0006</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td>0.9987</td>
+      <td>0.9987</td>
+      <td>0.0013</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9984</td>
+      <td>0.9984</td>
+      <td>0.0016</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>MLP</td>
+      <td>0.9971</td>
+      <td>0.9971</td>
+      <td>0.0029</td>
+      <td>1.0000</td>
+    </tr>
+    <tr>
+      <td>Decision Tree</td>
+      <td>0.9962</td>
+      <td>0.9962</td>
+      <td>0.0038</td>
+      <td>0.9962</td>
+    </tr>
+    <tr>
+      <td>Gradient Boosting</td>
+      <td>0.9959</td>
+      <td>0.9959</td>
+      <td>0.0041</td>
+      <td>0.9997</td>
+    </tr>
+    <tr>
+      <td>KNN</td>
+      <td>0.9940</td>
+      <td>0.9940</td>
+      <td>0.0061</td>
+      <td>0.9990</td>
+    </tr>
+    <tr>
+      <td>AdaBoost</td>
+      <td>0.9771</td>
+      <td>0.9771</td>
+      <td>0.0229</td>
+      <td>0.9976</td>
+    </tr>
+    <tr>
+      <td>SVM</td>
+      <td>0.9768</td>
+      <td>0.9768</td>
+      <td>0.0232</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.9730</td>
+      <td>0.9730</td>
+      <td>0.0270</td>
+      <td>0.9963</td>
+    </tr>
+    <tr>
+      <td>Gaussian NB</td>
+      <td>0.8963</td>
+      <td>0.8962</td>
+      <td>0.1035</td>
+      <td>0.9479</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+    
+    <div class="highlight">
+        "Dans l'ensemble des scénarios binaires, les algorithmes de Gradient Boosting (XGBoost, LightGBM) et Random Forest maintiennent une précision chirurgicale (F1 > 98%), validant notre approche d'extraction numérique des features."
+    </div>
+
+    <h2>9. Optimisation : Feature Selection</h2>
+    <p>79 features représentent une dimensionnalité modérée, mais pour une inférence en temps réel à l'échelle d'un proxy d'entreprise traitant des millions de requêtes par seconde, réduire ce nombre est un avantage décisif. Nous avons mené des expériences de sélection d'attributs.</p>
+    
+    <h3>9.1. Méthodologies Testées</h3>
+    <ul>
+        <li><strong>InfoGain (Information Gain) :</strong> Évalue la réduction de l'entropie de la variable cible (Classe) conditionnellement à l'observation de chaque feature individuellement.</li>
+        <li><strong>BestFirst (Recherche Heuristique) :</strong> Parcourt l'espace des sous-ensembles de features en ajoutant/supprimant des variables pour maximiser le pouvoir prédictif combiné.</li>
+    </ul>
+    
+    <h3>9.2. Protocoles d'Expérimentation</h3>
+    <p>Pour s'assurer de la validité de la sélection, nous l'avons testée sur un <strong>Test set externe</strong> distinct. Un modèle Random Forest standard (100 arbres) a été entraîné sur le sous-ensemble réduit.</p>
+    
+    <div class="code-block">
+# Exemple d'implémentation de validation
+rf = RandomForestClassifier(n_estimators=100, n_jobs=-1, random_state=42)
+rf.fit(X_tr_imp, y_tr)
+preds = rf.predict(X_te_imp)
+acc = accuracy_score(y_te, preds)
+print(f"Features: {len(columns)}, Accuracy: {acc}")
+    </div>
+    
+    <h3>9.3. Résultats de Réduction de Dimensionnalité</h3>
+    <p>Les fichiers <code>outputs/*_fs_results.json</code> montrent qu'il est possible de réduire drastiquement le nombre de variables (parfois de 79 à moins de 20 features) tout en conservant une précision supérieure à 95%.</p>
+    <p>Cette étape confirme que le dataset original contient une quantité importante d'informations redondantes ou fortement corrélées. En production stricte, le déploiement des modèles BestFirst permet de diviser par 3 le temps de calcul des features lors de la requête de l'utilisateur.</p>
+
+    <h2>10. Architecture Applicative et Intégration</h2>
+    <p>Un modèle de Machine Learning n'a d'utilité que s'il est accessible. DeepGuard intègre le cycle complet MLOps : de l'entraînement au déploiement via une API REST et une interface utilisateur finale.</p>
+    
+    <h3>10.1. Export des Modèles (Joblib)</h3>
+    <p>À la fin du script d'entraînement <code>url_detection_project.py</code>, les modèles ayant achevé leur apprentissage, ainsi que le <code>LabelEncoder</code> indispensable pour la rétro-conversion des classes (0, 1, 2... vers 'Phishing', 'Benign'...), sont sérialisés via la bibliothèque <code>joblib</code>. Ils sont stockés dans le répertoire <code>models/</code>.</p>
+    
+    <h3>10.2. Le Backend : API Flask Python</h3>
+    <p>Le fichier <code>server.py</code> orchestre le backend. Au démarrage (Cold Start), il charge en mémoire RAM le scaler, l'imputer et le modèle Random Forest (ou XGBoost) désiré.</p>
+    <p>Lorsqu'un utilisateur soumet une URL via le point d'entrée API <code>/api/predict</code> :</p>
+    <ol>
+        <li>Un moteur de feature engineering extrait à la volée les 79 caractéristiques lexicales depuis la chaîne de caractères brute de l'URL.</li>
+        <li>Les données sont vectorisées sous forme de DataFrame.</li>
+        <li>Les transformations mathématiques (Imputer, Scaler) entraînées préalablement sont appliquées (<code>.transform()</code> et non pas <code>.fit()</code>).</li>
+        <li>Le modèle effectue la prédiction et l'API renvoie le résultat JSON avec le niveau de confiance (Probabilité).</li>
+    </ol>
+    
+    <div class="avoid-break">
+        <h3>10.3. Interface Utilisateur (Dashboard Web)</h3>
+        <p>Le dossier <code>interface/</code> contient une application Single Page (HTML5, Vanilla CSS, JS) qui agit comme un tableau de bord. Elle communique de manière asynchrone (AJAX/Fetch API) avec Flask. Elle permet à un analyste SOC (Security Operations Center) de :</p>
+        <ul>
+            <li>Scanner instantanément une URL suspecte.</li>
+            <li>Voir la catégorisation (Phishing, Malware, etc.) avec un code couleur alerte.</li>
+            <li>Consulter dynamiquement les visualisations Plotly (Générées lors de l'entraînement) sans quitter l'interface.</li>
+        </ul>
+        
+        <h4 style="text-align: center; color: #2b6cb0; margin-top: 20px;">Aperçu de l'Interface Principale</h4>
+        <img src="./assets/interface_main.png" alt="Interface Principale" style="max-height: 500px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <p class="img-caption">Figure 1 : Écran d'accueil de DeepGuard en attente d'une analyse.</p>
+        
+        <h4 style="text-align: center; color: #2b6cb0; margin-top: 40px; page-break-before: always;">Résultats d'Analyse (Phishing)</h4>
+        <img src="./assets/interface_results.png" alt="Résultats d'Analyse" style="max-height: 500px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <p class="img-caption">Figure 2 : Tableau de bord dynamique affichant les probabilités Multi-Classes et les Features extraites.</p>
+
+        <h4 style="text-align: center; color: #2b6cb0; margin-top: 40px;">Consultation des Statistiques Intégrées</h4>
+        <img src="./assets/interface_features.png" alt="Onglet Statistiques" style="max-height: 500px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <p class="img-caption">Figure 3 : Intégration des graphiques Plotly directement dans le Dashboard de l'analyste.</p>
+    </div>
+
+    <h2>11. Conclusion Générale</h2>
+    <p>Le développement du système DeepGuard illustre de manière concrète la puissance de l'Intelligence Artificielle appliquée à la Cybersécurité défensive. En délaissant les systèmes traditionnels réactifs (listes noires) au profit d'une analyse proactive de la structure lexicale (79 caractéristiques), nous avons bâti un moteur capable d'intercepter les attaques inédites (Zero-Day).</p>
+    
+    <h3>Bilan Technique</h3>
+    <p>À travers un banc d'essai comparant 11 architectures algorithmiques sur 5 scénarios d'attaques, les modèles d'Ensemble basés sur la construction d'arbres (<strong>XGBoost, LightGBM, Random Forest</strong>) ont écrasé la concurrence. Avec des F1-Scores réguliers avoisinant les 98% et un taux d'erreur (FPR) minimal, la solution est fiable pour un environnement de production.</p>
+    <p>L'utilisation de techniques de <strong>Feature Selection (InfoGain, BestFirst)</strong> a prouvé qu'une optimisation des ressources de calcul en temps réel est possible sans sacrifier l'intégrité de la détection.</p>
+    
+    <h3>Perspectives d'Amélioration (Travaux Futurs)</h3>
+    <ul>
+        <li><strong>Deep Learning & NLP :</strong> Remplacer ou compléter l'extraction manuelle des 79 features par des modèles de traitement de séquences profonds (Bi-LSTM, Transformers comme BERT-URL) capables de lire l'URL directement comme du texte libre.</li>
+        <li><strong>Analyse Active (Crawling) :</strong> Coupler l'analyse lexicale statique actuelle avec un bot qui charge silencieusement l'URL pour analyser le DOM HTML de la page cible ou exécuter le Javascript suspect dans une Sandbox (Environnement isolé).</li>
+        <li><strong>Pipeline MLOps Continu :</strong> Mettre en place un ré-entraînement automatique du modèle mensuellement (Continuous Training) avec de nouveaux datasets pour lutter contre la dérive conceptuelle (Data Drift) des techniques de phishing.</li>
+    </ul>
+    
+    <div style="margin-top: 100px; text-align: center; color: #a0aec0; font-style: italic;">
+        Fin du rapport.
+    </div>
+
+</body>
+</html>

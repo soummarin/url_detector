@@ -274,7 +274,8 @@ def run_scenario(scenario):
     results = {}
     trained_models = {}
 
-    for name, model in models.items():
+    for i, (name, model) in enumerate(models.items(), 1):
+        print(f"   [{i}/{len(models)}] Entraînement de {name}...", end='', flush=True)
         model.fit(X_train_sc, y_train)
         trained_models[name] = model
         
@@ -285,6 +286,7 @@ def run_scenario(scenario):
         
         metrics = evaluate(model, X_test_sc, y_test, classes)
         results[name] = metrics
+        print(" Terminé ! ✅")
 
     # Sauvegarde des préprocesseurs pour ce scénario (avec le label_encoder !)
     joblib.dump({'imputer': None, 'scaler': None, 'label_encoder': label_encoder}, f'models/{scenario}_preprocessors.joblib')
