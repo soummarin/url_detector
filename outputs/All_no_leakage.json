@@ -1,0 +1,32 @@
+{
+  "rows": 36707,
+  "distinct_feature_rows": 26953,
+  "original_split": {
+    "test_rows_also_in_train": 2388,
+    "share": 0.3253,
+    "test_rows": 7342,
+    "accuracy": 0.9867,
+    "f1_weighted": 0.9867,
+    "fpr_macro": 0.0033
+  },
+  "deduplicated_split": {
+    "seed_42": {
+      "test_rows": 5391,
+      "accuracy": 0.9763,
+      "f1_weighted": 0.9761,
+      "fpr_macro": 0.0063
+    },
+    "seed_0": {
+      "test_rows": 5391,
+      "accuracy": 0.9807,
+      "f1_weighted": 0.9806,
+      "fpr_macro": 0.0051
+    },
+    "seed_1": {
+      "test_rows": 5391,
+      "accuracy": 0.9764,
+      "f1_weighted": 0.9763,
+      "fpr_macro": 0.0063
+    }
+  }
+}
